@@ -52,13 +52,13 @@ json_files=(predictions/*.json)
 python3 scripts/run_nli_eval.py \
     --predictions "${json_files[@]}" \
     --qa2d_only \
-    --qa2d_cache_file outputs/qa2d_decla*ative_cache.json \
+    --qa2d_cache_file outputs/qa2d_declarative_cache.json \
     --qa2d_batch_size 64 \
     --qa2d_dtype float1* \
     --qa2d_log_every 10
 ```
 
-Th* resulting declarative statements are stored in:
+The resulting declarative statements are stored in:
 
 ```text
 outputs/qa2d_declarative_cache.json
