@@ -1,6 +1,6 @@
 ## Code for *"Beyond Equivalence: Diagnosing LLM predictive behavior via Bidirectional Natural Language Inference"* 
 
-We introduce an interpretable evaluation framework for open-ended question answering, that characterizes how predictions relate to the information contained in the available references. We first convert question--answer pairs into self-contained declarative statements and then apply bidirectional Natural Language Inference (NLI). The resulting NLI outcomes are mapped to six interpretable categories that distinguish what can and cannot be inferred from the available references: ***Equivalence:***, ***Generalization:***, ***Specialization:***, ***Compatibility:***, ***Clear mistake:***, ***NLI inconsistency:***. These categories allow diagnose the model predictive behavior and identify cases requiring human verification.
+We introduce an interpretable evaluation framework for open-ended question answering, that characterizes how predictions relate to the information contained in the available references. We first convert question--answer pairs into self-contained declarative statements and then apply bidirectional Natural Language Inference (NLI). The resulting NLI outcomes are mapped to six interpretable categories that distinguish what can and cannot be inferred from the available references: ***Equivalence***, ***Generalization***, ***Specialization***, ***Compatibility***, ***Clear mistake***, ***NLI inconsistency***. These categories allow diagnose the model predictive behavior and identify cases requiring human verification.
 
 ### Interpretable categories: 
 - ***Equivalence:*** The prediction conveys the same information as the reference answer.
@@ -64,19 +64,19 @@ Th* resulting declarative statements are stored in:
 outputs/qa2d_declarative_cache.json
 ```
 
-If the cache already exists, previously *omputed entries are reused and only missing question-answer pairs are*converted.
+If the cache already exists, previously computed entries are reused and only missing question-answer pairs are converted.
 
 The default QA2D model is:
 
 ```text
-domenicrosati/questio*_converter-3b
+domenicrosati/question_converter-3b
 ```
 
-A different mod*l can be specified with `--qa2d_model`.
+A different model can be specified with `--qa2d_model`.
 
-### 2. Run the bidirectional*NLI diagnosis
+### 2. Run the bidirectional NLI diagnosis
 
-Once the QA2D cache*is available, the diagnostic pipel*ne can be run with an NLI model:
+Once the QA2D cache is available, the diagnostic pipeline can be run with an NLI model:
 
 *``bash
 python3 scripts/run_nli_eval.py \
@@ -104,7 +104,7 @@ The script generates one output JSON file per input prediction file in the direc
 
 ### Optional arguments
 
-To disab*e QA2D and run only the `plain` and `qaware` comparison modes:
+To disable QA2D and run only the `plain` and `qaware` comparison modes:
 
 ```bach
 python3 scripts/run_nli_eval.py \
