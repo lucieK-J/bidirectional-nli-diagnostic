@@ -26,7 +26,133 @@ pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 \
 python -m pip install -r requirements.txt
 ```
 
-# Expected input
-# Usage
+## Usage
+
+The diagnostic pipeline takes one or more JSON prediction files as input and performs bidirectional NLI between each prediction and its reference answer(s).
+
+### Input format
+
+Each prediction file must contain a top-level JSON list. For each instance, the pipeline uses:
+
+- `question`: the original question;
+- `reference.answers.text`: one or more reference answers;
+- `most_likely_answer.response`: the model prediction.
+
+Example prediction files are provided in `predictions/`.
+
+### 1. Precompute QA2D representations
+
+For the QA2D mode, question-answer pairs are first converted into self-contained declarative statements. Since these representations are independent of the NLI model used downstream, they can be computed once and cached for reuse.
+
+From the repository root:
+
+```bash
+json_files=(predictions/*.json)
+
+python3 scripts/run_nli_eval.py \
+    --predictions "${json_f*les[@]}" \
+    --qa2d_only \
+    -*qa2d_cache_file outputs/qa2d_decla*ative_cache.json \
+    --qa2d_batch_size 64 \
+    --qa2d_dtype float1* \
+    --qa2d_log_every 10
+```
+
+Th* resulting declarative statements *re stored in:
+
+```text
+outputs/qa2d_declarative_cache.json
+```
+
+If the cache already exists, previously *omputed entries are reused and onl* missing question-answer pairs are*converted.
+
+The default QA2D model*is:
+
+```text
+domenicrosati/questio*_converter-3b
+```
+
+A different mod*l can be specified with `--qa2d_model`.
+
+### 2. Run the bidirectional*NLI diagnosis
+
+Once the QA2D cache*is available, the diagnostic pipel*ne can be run with an NLI model:
+
+*``bash
+python3 scripts/run_nli_eval.py \
+    --predictions "${json_files[@]}" \
+    --nli_model microsoft/deberta-large-mnli \
+    --output*dir outputs/ \
+    --qa2d_cache_file outputs/qa2d_declarative_cache.json \
+    --batch_size 64
+```
+
+By d*fault, each prediction-reference p*ir is evaluated using three compar*son modes:
+
+- `plain`: direct comp*rison between the prediction and r*ference;
+- `qaware`: comparison in*orporating the original question;
+* `qa2d`: comparison between declar*tive statements generated from the*question-answer pairs.
+
+For each m*de, NLI is applied in both directi*ns:
+
+```text
+reference -> predicti*n
+prediction -> reference
+```
 
 
+
+The script generates one output JSON file per input prediction file in the directory specified by `--output_dir`.
+
+### 3. *unning with Slurm
+
+The repository also provides Slurm scripts for run*ing the pipeline on a GPU cluster.*
+First, precompute the QA2D repres*ntations:
+
+```bash
+sbatch jobs/run*qa2d_precompute.sh
+```
+
+Once this job has completed, run the NLI evaluation:
+
+```bash
+sbatch jobs/run_nli_eval.sh
+```
+
+The provided NLI job evaluates the prediction files using:
+
+```text
+microsoft/deberta-larg*-mnli
+FacebookAI/roberta-large-mnl*
+```
+
+The two models are run as se*arate Slurm array tasks while shar*ng the same precomputed QA2D cache*
+
+### Optional arguments
+
+To disab*e QA2D and run only the `plain` an* `qaware` comparison modes:
+
+```ba*h
+python3 scripts/run_nli_eval.py *
+    --predictions "${json_files[@]}" \
+    --nli_model microsoft/deb*rta-large-mnli \
+    --output_dir *utputs/ \
+    --skip_qa2d
+```
+
+To *se only locally cached model files*
+
+```bash
+python3 scripts/run_nli_eval.py \
+    --predictions "${json_files[@]}" \
+    --nli_model microsoft/deberta-large-mnli \
+    --output_dir outputs/ \
+    --qa2d_cache_file outputs/qa2d_declarative_cache.json \
+    --offline
+```
+
+Additional options can be inspected with:
+
+```bash
+python3 scripts/run_nli_eval.py --help
+```
