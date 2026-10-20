@@ -54,7 +54,7 @@ python3 scripts/run_nli_eval.py \
     --qa2d_only \
     --qa2d_cache_file outputs/qa2d_declarative_cache.json \
     --qa2d_batch_size 64 \
-    --qa2d_dtype float1* \
+    --qa2d_dtype float16 \
     --qa2d_log_every 10
 ```
 
