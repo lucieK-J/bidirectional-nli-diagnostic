@@ -14,7 +14,8 @@ This is typically captured by traditional evaluation metrics based on similarity
 # Main dependencies
 
 # Installation
-```
+
+```bash
 python3 -m venv ~/venvs/bi-nli-diag
 
 source ~/venvs/bi-nli-diag/bin/activate
@@ -46,7 +47,7 @@ For the QA2D mode, question-answer pairs are first converted into self-contained
 
 From the repository root:
 
-```bash
+```
 json_files=(predictions/*.json)
 
 python3 scripts/run_nli_eval.py \
@@ -78,7 +79,7 @@ A different model can be specified with `--qa2d_model`.
 
 Once the QA2D cache is available, the diagnostic pipeline can be run with an NLI model:
 
-*``bash
+```bash
 python3 scripts/run_nli_eval.py \
     --predictions "${json_files[@]}" \
     --nli_model microsoft/deberta-large-mnli \
@@ -87,46 +88,13 @@ python3 scripts/run_nli_eval.py \
     --batch_size 64
 ```
 
-By default, each prediction-reference pair is evaluated using three comparison modes:
+By default, each prediction-reference pair is evaluated in both directions using three comparison modes:
 
 - `plain`: direct comparison between the prediction and reference;
 - `qaware`: comparison incorporating the original question;
 - `qa2d`: comparison between declarative statements generated from the question-answer pairs.
 
-For each mode, NLI is applied in both directions:
-
-```text
-reference -> prediction
-prediction -> reference
-```
-
 The script generates one output JSON file per input prediction file in the directory specified by `--output_dir`.
 
-### Optional arguments
 
-To disable QA2D and run only the `plain` and `qaware` comparison modes:
 
-```bach
-python3 scripts/run_nli_eval.py \
-    --predictions "${json_files[@]}" \
-    --nli_model microsoft/deberta-large-mnli \
-    --output_dir outputs/ \
-    --skip_qa2d
-```
-
-To *se only locally cached model files*
-
-```bash
-python3 scripts/run_nli_eval.py \
-    --predictions "${json_files[@]}" \
-    --nli_model microsoft/deberta-large-mnli \
-    --output_dir outputs/ \
-    --qa2d_cache_file outputs/qa2d_declarative_cache.json \
-    --offline
-```
-
-Additional options can be inspected with:
-
-```bash
-python3 scripts/run_nli_eval.py --help
-```
