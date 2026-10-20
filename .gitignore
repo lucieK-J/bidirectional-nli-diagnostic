@@ -1,0 +1,10 @@
+# Logs
+*.log
+*.err
+*.out
+
+outputs/
+
+
+
+
